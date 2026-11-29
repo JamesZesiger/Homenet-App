@@ -1,6 +1,6 @@
 {
   "name": "homeapp",
-  "version": "0.8.3",
+  "version": "0.8.4",
   "private": true,
   "description": "10-foot home server shell: Electron launcher hosting Podman apps",
   "main": "out/main/index.js",

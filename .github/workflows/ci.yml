@@ -55,7 +55,13 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      # Widevine VMP signing, done by scripts/vmp-sign.mjs during packaging.
+      # Fork PRs get no secrets, so their builds come out unsigned.
+      - run: pip install castlabs-evs
       - run: npm run dist:win
+        env:
+          EVS_ACCOUNT_NAME: ${{ secrets.EVS_ACCOUNT_NAME }}
+          EVS_PASSWD: ${{ secrets.EVS_PASSWD }}
       - uses: actions/upload-artifact@v7
         with:
           name: homeapp-windows
