@@ -55,16 +55,23 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      # Widevine VMP signing, done by scripts/vmp-sign.mjs during packaging.
-      # Fork PRs get no secrets, so their builds come out unsigned.
+      # Disney+ and Netflix only license Widevine to an executable castlabs EVS
+      # has VMP-signed. Packing stamps the icon and version into homeapp.exe,
+      # which would break a signature made earlier, so: pack, sign, then build
+      # the installer from the signed folder (--prepackaged leaves it as is).
+      - run: npx electron-vite build && npx electron-builder --win --dir --publish never
       - run: pip install castlabs-evs
-      - run: npm run dist:win
+      # Fork PRs get no secrets, so their builds come out unsigned.
+      - run: |
+          if (-not $env:EVS_ACCOUNT_NAME) { Write-Warning 'No EVS secrets: leaving the build unsigned.'; exit 0 }
+          python -m castlabs_evs.vmp sign-pkg -A $env:EVS_ACCOUNT_NAME -P $env:EVS_PASSWD dist/win-unpacked
         env:
           EVS_ACCOUNT_NAME: ${{ secrets.EVS_ACCOUNT_NAME }}
           EVS_PASSWD: ${{ secrets.EVS_PASSWD }}
-      # The hook skips quietly without secrets; a build that may ship must not.
+      # A build that may ship must be signed.
       - if: github.event_name == 'push'
         run: python -m castlabs_evs.vmp verify-pkg dist/win-unpacked
+      - run: npx electron-builder --win --prepackaged dist/win-unpacked --publish never
       - uses: actions/upload-artifact@v7
         with:
           name: homeapp-windows
