@@ -62,6 +62,9 @@ jobs:
         env:
           EVS_ACCOUNT_NAME: ${{ secrets.EVS_ACCOUNT_NAME }}
           EVS_PASSWD: ${{ secrets.EVS_PASSWD }}
+      # The hook skips quietly without secrets; a build that may ship must not.
+      - if: github.event_name == 'push'
+        run: python -m castlabs_evs.vmp verify-pkg dist/win-unpacked
       - uses: actions/upload-artifact@v7
         with:
           name: homeapp-windows
