@@ -13,6 +13,7 @@ electronVersion: 44.9.3
 electronDownload:
   version: 44.9.3+wvcus
   mirror: https://github.com/castlabs/electron-releases/releases/download/
+afterPack: ./scripts/vmp-sign.mjs
 win:
   target: nsis
 nsis:
