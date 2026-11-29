@@ -9,6 +9,9 @@ import { execFileSync } from 'node:child_process'
 
 export default function vmpSign({ appOutDir }) {
   const { EVS_ACCOUNT_NAME, EVS_PASSWD } = process.env
-  if (!EVS_ACCOUNT_NAME || !EVS_PASSWD) return
+  if (!EVS_ACCOUNT_NAME || !EVS_PASSWD) {
+    console.warn('Not VMP-signing: EVS_ACCOUNT_NAME or EVS_PASSWD is unset. Disney+ and Netflix will refuse to play this build.')
+    return
+  }
   execFileSync('python', ['-m', 'castlabs_evs.vmp', 'sign-pkg', '-A', EVS_ACCOUNT_NAME, '-P', EVS_PASSWD, appOutDir], { stdio: 'inherit' })
 }
